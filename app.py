@@ -69,17 +69,11 @@ except Exception as _exc:  # pragma: no cover
 # ----------------------------------------------------------------------------
 # KONFIGURASI
 # ----------------------------------------------------------------------------
-RPC_URL = "http://127.0.0.1:8545"
-CHAIN_ID = 31337
+RPC_URL = st.secrets["SEPOLIA_RPC_URL"]
+CHAIN_ID = 11155111
 BASE_DIR = Path(__file__).resolve().parent
 DEPLOY_FILE = BASE_DIR / "deployment.json"
-ABI_PATH = (
-    BASE_DIR
-    / "artifacts"
-    / "contracts"
-    / "BlockchainHakCipta_Royalti.sol"
-    / "BlockchainHakCipta.json"
-)
+ABI_PATH = BASE_DIR / "abi" / "BlockchainHakCipta.json"
 MEDIA_DIR = BASE_DIR / "media_uploads"
 META_FILE = BASE_DIR / "media_metadata.json"
 COMP_DIR = BASE_DIR / "metamask_component"
@@ -609,8 +603,8 @@ COMPONENT_HTML = r"""<!DOCTYPE html>
 <script>
 (function () {
   'use strict';
-  var TARGET_CHAIN = 31337;
-  var RPC = 'http://127.0.0.1:8545';
+  var TARGET_CHAIN = 11155111;
+  var RPC = '[https://rpc.sepolia.org](https://rpc.sepolia.org)';
   var state = { account: null, chainId: null, balance: null, hasProvider: false, lastTx: null, error: null };
   var handledTx = null, busy = false, initialized = false, listening = false, lastPublished = '';
   var root = document.getElementById('root');
@@ -653,7 +647,7 @@ COMPONENT_HTML = r"""<!DOCTYPE html>
           method: 'wallet_addEthereumChain',
           params: [{
             chainId: hexChain(),
-            chainName: 'Hardhat Local',
+            chainName: 'Sepolia Testnet',
             nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
             rpcUrls: [RPC]
           }]
@@ -676,7 +670,7 @@ COMPONENT_HTML = r"""<!DOCTYPE html>
     } else if (!state.account) {
       out = '<div class="btn" id="connect" title="Connect MetaMask">' + WALLET_ICON + lbl('Connect MetaMask') + '</div>';
     } else if (state.chainId !== TARGET_CHAIN) {
-      out = '<div class="btn warn" id="switch" title="Ganti ke Hardhat (31337)">' + WALLET_ICON + lbl('Ganti ke Hardhat') + '</div>';
+      out = '<div class="btn warn" id="switch" title="Ganti ke Sepolia (11155111)">' + WALLET_ICON + lbl('Ganti ke Sepolia') + '</div>';
     } else if (compact) {
       out = '<div class="btn busy" title="' + state.account + '" style="color:#3FBF93">' + WALLET_ICON + '</div>';
     } else {
@@ -868,14 +862,15 @@ def find_address(data):
 
 
 def read_deployment():
+    if "CONTRACT_ADDRESS" in st.secrets and ADDR_RE.match(str(st.secrets["CONTRACT_ADDRESS"]).strip()):
+        return str(st.secrets["CONTRACT_ADDRESS"]).strip()
     if not DEPLOY_FILE.exists():
-        raise FileNotFoundError(f"deployment.json tidak ditemukan di {DEPLOY_FILE}")
+        raise FileNotFoundError(f"CONTRACT_ADDRESS tidak ada di secrets dan {DEPLOY_FILE} tidak ditemukan")
     data = json.loads(DEPLOY_FILE.read_text(encoding="utf-8"))
     addr = find_address(data)
     if not addr:
-        raise ValueError("Alamat kontrak tidak ditemukan di deployment.json")
+        raise ValueError("Alamat kontrak tidak ditemukan")
     return addr
-
 
 def read_abi():
     path = ABI_PATH
@@ -1012,7 +1007,7 @@ def tx_summary(fn, vals):
     return fn or "transaksi"
 
 
-def scan_txs(ctx, latest_n, limit=600):
+def scan_txs(ctx, latest_n, limit=15):
     w3, c = ctx["w3"], ctx["contract"]
     stt = st.session_state.get("tx_scan")
     if (not stt) or stt.get("addr") != ctx["address"] or stt.get("last", -1) > latest_n:
@@ -2461,7 +2456,7 @@ if CTX is None:
     md(
         h(
             f'<div class="notice" style="border-left-color:var(--bad);background:rgba(227,106,96,.07)">{esc(CTX_ERR)}</div>'
-            + kv("Langkah 1", "Jalankan <code>npx hardhat node</code> (RPC http://127.0.0.1:8545, Chain ID 31337)")
+            + kv("Langkah 1", "Jalankan <code>npx hardhat node</code> (RPC [https://rpc.sepolia.org](https://rpc.sepolia.org), Chain ID 11155111)")
             + kv("Langkah 2", "Deploy kontrak <code>BlockchainHakCipta</code> sampai <code>deployment.json</code> terbentuk di root proyek")
             + kv("Langkah 3", "Compile kontrak agar ABI tersedia di <code>artifacts/contracts/BlockchainHakCipta_Royalti.sol/BlockchainHakCipta.json</code>")
             + kv("Langkah 4", "Muat ulang halaman ini")

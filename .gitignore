@@ -12,7 +12,8 @@ __pycache__/
 # File lokal
 deployment.json
 media_uploads/
-.streamlit/secrets.toml
+/.streamlit/
 /node_modules/
 /artifacts/
 /cache/
+.env

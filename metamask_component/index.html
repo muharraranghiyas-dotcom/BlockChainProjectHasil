@@ -23,8 +23,8 @@
 <script>
 (function () {
   'use strict';
-  var TARGET_CHAIN = 31337;
-  var RPC = 'http://127.0.0.1:8545';
+  var TARGET_CHAIN = 11155111;
+  var RPC = '[https://rpc.sepolia.org](https://rpc.sepolia.org)';
   var state = { account: null, chainId: null, balance: null, hasProvider: false, lastTx: null, error: null };
   var handledTx = null, busy = false, initialized = false, listening = false, lastPublished = '';
   var root = document.getElementById('root');
@@ -67,7 +67,7 @@
           method: 'wallet_addEthereumChain',
           params: [{
             chainId: hexChain(),
-            chainName: 'Hardhat Local',
+            chainName: 'Sepolia Testnet',
             nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
             rpcUrls: [RPC]
           }]
@@ -90,7 +90,7 @@
     } else if (!state.account) {
       out = '<div class="btn" id="connect" title="Connect MetaMask">' + WALLET_ICON + lbl('Connect MetaMask') + '</div>';
     } else if (state.chainId !== TARGET_CHAIN) {
-      out = '<div class="btn warn" id="switch" title="Ganti ke Hardhat (31337)">' + WALLET_ICON + lbl('Ganti ke Hardhat') + '</div>';
+      out = '<div class="btn warn" id="switch" title="Ganti ke Sepolia (11155111)">' + WALLET_ICON + lbl('Ganti ke Sepolia') + '</div>';
     } else if (compact) {
       out = '<div class="btn busy" title="' + state.account + '" style="color:#3FBF93">' + WALLET_ICON + '</div>';
     } else {
