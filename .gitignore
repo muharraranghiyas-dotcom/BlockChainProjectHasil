@@ -1,0 +1,19 @@
+# Python
+.venv/
+.venv_baru/
+venv/
+__pycache__/
+*.pyc
+
+# Folder yang sudah ada di GitHub
+/pertemuan2/
+/pertemuan3/
+
+# File lokal
+deployment.json
+media_uploads/
+/.streamlit/
+/node_modules/
+/artifacts/
+/cache/
+.env
